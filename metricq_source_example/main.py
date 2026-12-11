@@ -26,30 +26,15 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import logging
-
-import click
-import click_completion  # type: ignore
-import click_log  # type: ignore
-from metricq.logging import get_logger
+import metricq
 
 from .source import ExampleSource
-
-logger = get_logger("ExampleSource")
-
-click_log.basic_config(logger)
-logger.setLevel("INFO")
-logger.handlers[0].formatter = logging.Formatter(
-    fmt="%(asctime)s [%(levelname)-8s] [%(name)-20s] %(message)s"
-)
-
-click_completion.init()
+from .version import version as client_version
 
 
-@click.command()
-@click.option("--server")
-@click.option("--token", default="source-example")
-@click_log.simple_verbosity_option(logger)  # type: ignore
-def run(server, token) -> None:
+# metricq.cli.command provides the standard --server, --token, --syslog and
+# --verbosity options, reads METRICQ_* environment variables and `.metricq` files.
+@metricq.cli.command(default_token="source-example", client_version=client_version)
+def run(server: str, token: str) -> None:
     src = ExampleSource(url=server, token=token)
     src.run()

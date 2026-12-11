@@ -1,26 +1,29 @@
-FROM ghcr.io/metricq/metricq-python:v5.2 AS BUILDER
+FROM python:3.13-slim AS builder
 
-USER root
+# git is required by setuptools_scm to determine the version
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     git \
-    && rm -rf /var/lib/apt/lists/* 
+    && rm -rf /var/lib/apt/lists/*
 
-COPY --chown=metricq:metricq . /home/metricq/metricq-source-example
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY . /src
+WORKDIR /src
+
+# Linters and type checks run in CI (see .github/workflows/ci.yml)
+RUN pip install --no-cache-dir .
+
+
+FROM python:3.13-slim
+
+RUN useradd --create-home --shell /usr/sbin/nologin metricq
+
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 USER metricq
-WORKDIR /home/metricq/metricq-source-example
+WORKDIR /home/metricq
 
-# This is the simplest solution to make sure we only build good packages
-# If you don't like this, go ahead and build better github actions / workflows
-RUN pip install --user tox
-RUN /home/metricq/.local/bin/tox
-
-RUN pip install --user .
-
-
-FROM ghcr.io/metricq/metricq-python:v5.2
-
-COPY --from=BUILDER --chown=metricq:metricq /home/metricq/.local /home/metricq/.local
-
-ENTRYPOINT [ "/home/metricq/.local/bin/metricq-source-example" ]
+ENTRYPOINT [ "metricq-source-example" ]
