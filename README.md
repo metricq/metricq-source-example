@@ -9,12 +9,13 @@ When using this as a template, the first thing you should do, is to rename every
 This includes all file contents and filenames.
 
 Notes about the CI as is:
-- run all formatters and linters using tox as part of building the docker images
+- run all formatters and linters using tox (`ci.yml`, Python 3.11 - 3.13)
   * black
   * isort
   * mypy
   * flake8
-- build docker images for all branches
+- all configuration lives in `pyproject.toml` (only flake8 needs its own `.flake8`)
+- build docker images (based on `python:3.13-slim`) for all branches
 - build docker images for version tags `vX.Y.Z`
 - push docker images to ghcr.io/metricq
 - **No** sphinx / documentation

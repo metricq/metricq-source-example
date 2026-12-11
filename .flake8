@@ -1,0 +1,20 @@
+# flake8 cannot read pyproject.toml, so its configuration lives here.
+[flake8]
+extend-exclude =
+    build,
+    .venv,
+    venv
+show-source = True
+statistics = True
+select =
+    # Regular flake8 rules
+    C, E, F, W
+    # pep8-naming rules
+    N
+ignore =
+    # E203: whitespace before ':' (not PEP8 compliant)
+    E203
+    # E501: line too long (black does that)
+    E501
+    # W503: line break before binary operator (not PEP8 compliant)
+    W503

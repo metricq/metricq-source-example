@@ -46,7 +46,7 @@ class ExampleSource(metricq.IntervalSource):
     async def _on_config(self, rate: float, **config: Any) -> None:
         logger.info("ExampleSource received config: {}", config)
 
-        self.period = 1 / rate  # type: ignore #  https://github.com/python/mypy/issues/3004
+        self.period = 1 / rate
 
         metadata = {
             "rate": rate,
